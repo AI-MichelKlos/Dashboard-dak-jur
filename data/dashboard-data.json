@@ -1,6 +1,6 @@
 {
   "meta": {
-    "versionDate": "3. december 2026",
+    "versionDate": "4. december 2026",
     "sourceFile": "Officielle API-kilder med tidligere Excel-data som fallback",
     "updateStatus": {
       "state": "ok",
@@ -17,28 +17,28 @@
         "konkurser (DST KONK3)"
       ],
       "failed": [],
-      "checkedAt": "2026-12-03T10:12:26+01:00",
+      "checkedAt": "2026-12-04T17:06:19+01:00",
       "numbersChanged": false,
       "periodsFetchedPerRun": {
         "months": 24,
         "quarters": 12
       }
     },
-    "lastRunAt": "2026-12-03T10:12:26+01:00",
-    "lastRunDate": "3. december 2026",
+    "lastRunAt": "2026-12-04T17:06:19+01:00",
+    "lastRunDate": "4. december 2026",
     "sourceStatus": {
       "AUP03": {
         "state": "ok",
         "latestPeriod": "2026M10",
-        "checkedAt": "2026-12-03T10:12:26+01:00",
+        "checkedAt": "2026-12-04T17:06:19+01:00",
         "source": "Danmarks Statistik",
         "dataset": "AUP03"
       },
       "KONK3": {
         "state": "ok",
-        "latestPeriod": "2026M10",
-        "sourceUpdated": "2026-11-05T07:00:00Z",
-        "checkedAt": "2026-12-03T10:12:26+01:00",
+        "latestPeriod": "2026M11",
+        "sourceUpdated": "2026-12-04T07:00:00Z",
+        "checkedAt": "2026-12-04T17:06:19+01:00",
         "source": "Danmarks Statistik",
         "dataset": "KONK3"
       }
@@ -5089,7 +5089,8 @@
         "2026M07",
         "2026M08",
         "2026M09",
-        "2026M10"
+        "2026M10",
+        "2026M11"
       ],
       "total": [
         213,
@@ -5305,7 +5306,8 @@
         103,
         80,
         144,
-        166
+        166,
+        133
       ],
       "lostJobs": [
         1253,
@@ -5520,10 +5522,10 @@
         736
       ],
       "kpi": {
-        "period": "2026M10",
-        "value": 166,
-        "lastYearPeriod": "2025M10",
-        "lastYearValue": 223,
+        "period": "2026M11",
+        "value": 133,
+        "lastYearPeriod": "2025M11",
+        "lastYearValue": 186,
         "unit": "count"
       }
     },
