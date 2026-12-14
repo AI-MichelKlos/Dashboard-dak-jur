@@ -1,5 +1,3 @@
-status: fejl
-tid_utc: 2026-12-13T22:57:25Z
-dato_dk: 2026-12-13
-trin: opdatering
-fejl: Starter: opbrugt dagpengeret Jobindsats-kald fejlede, forsøg 1 af 2. Prøver igen om 15 sekunder: data/y01ud01di?mgroup.*=*&period.M=latest:24&hierarchy._hele_landet=/&hierarchy._akassedp=/&hierarchy._dimittend=*&hierarchy._forlang=/&format=json ADVARSEL: opbrugt dagpengeret blev ikke opdateret: Jobindsats-kald fejlede efter 2 forsøg: data/y01ud01di?mgroup.*=*&period.M=latest:24&hierarchy._hele_landet=/&hierarchy._akassedp=/&hierarchy._dimittend=*&hierarchy._forlang=/&format=json: <urlopen error timed out> Starter: sanktioner Jobindsats-kald fejlede, forsøg 1 af 2. Prøver igen om 15 sekunder: data/y01h01?mgroup.*=*&period.Q=latest:12&hierarchy._nykom=/&hierarchy._akassedp=*&format=json ADVARSEL: sanktioner blev ikke opdateret: Jobindsats-kald fejlede efter 2 forsøg: data/y01h01?mgroup.*=*&period.Q=latest:12&hierarchy._nykom=/&hierarchy._akassedp=*&format=json: <urlopen error timed out> Traceback (most recent call last): File "/home/runner/work/Dashboard-dak-jur/Dashboard-dak-jur/scripts/run_jur_update.py", line 254, in <module> main() File "/home/runner/work/Dashboard-dak-jur/Dashboard-dak-jur/scripts/run_jur_update.py", line 248, in main raise RuntimeError( RuntimeError: Alle JUR-datasæt fejlede. Kørselsdatoen er gemt, og seneste gyldige data er bevaret. 
+status: ok
+tid_utc: 2026-12-14T09:06:31Z
+dato_dk: 2026-12-14
