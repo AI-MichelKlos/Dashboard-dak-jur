@@ -148,10 +148,10 @@ body{margin:0;background:#f7f1ea;font-family:Arial,sans-serif;color:#2B211B}
         <h3>Forgæves rekrutteringsforsøg</h3>
         <article class="chart-card">
           <h4 class="chart-title">Forgæves rekrutteringsforsøg over tid</h4>
-          <p class="chart-desc">Ikke besatte rekrutteringer og forgæves rekrutteringsrate.</p>
+          <p class="chart-desc">Ubesatte rekrutteringsforsøg og andel ubesatte.</p>
           <div class="chart-controls"><div class="range-controls" data-target="recruitmentChart"><button class="active" data-range="from2022">Fra 2022</button><button data-range="all">Hele perioden</button></div></div>
           <div class="chart-canvas-wrap"><canvas id="recruitmentChart" aria-label="Forgæves rekrutteringsforsøg" role="img"></canvas><div class="empty-state"></div></div>
-          <p class="chart-note">Højre akse viser forgæves rekrutteringsrate (FRR) i pct.</p><p class="chart-source">Kilde: STAR</p>
+          <p class="chart-note">Højre akse viser andelen af rekrutteringsforsøg, der ikke blev besat, i pct.</p><p class="chart-source">Kilde: STAR, Jobindsats</p>
         </article>
         <article class="chart-card">
           <h4 class="chart-title">15 stillinger med flest forgæves rekrutteringsforsøg</h4>
@@ -242,7 +242,7 @@ function renderKpis(){
     ['Varslede afskedigelser','personer',s.notices.kpi],
     ['Konkurser','virksomheder med beskæftigelse',s.bankruptcies.kpi],
     ['Arbejdsfordelinger','under og over 13 uger',s.workSharing.kpi],
-    ['Forgæves rekrutteringsforsøg','ikke besatte rekrutteringer',s.failedRecruitment.kpi],
+    ['Forgæves rekrutteringsforsøg','ubesatte rekrutteringsforsøg',s.failedRecruitment.kpi],
     ['Dimittendledige dagpengemodtagere','fuldtidspersoner',s.graduateUnemployed.kpi],
     ['Dimittender med opbrugt dagpengeret','ledige i alt',s.graduateExpiredBenefits.kpi],
     ['Sanktioner','antal sanktioner i alt',s.sanctions.kpi]
@@ -321,13 +321,14 @@ function drawWorkSharing(){
 }
 function drawRecruitment(){
   const id='recruitmentChart',s=DATA.sections.failedRecruitment;
-  const sliced=sliceData(s.labels,[s.notFilled,s.frr],id);
+  const share=s.shareNotFilled||s.frr,shareName=s.shareNotFilled?'Andel ubesatte':'FRR';
+  const sliced=sliceData(s.labels,[s.notFilled,share],id);
   if(!validSeries(sliced.labels,sliced.arrays))return showEmpty(id);
   showCanvas(id);destroy(id);
   const options=chartOptions({legend:true});
-  options.scales.y1={type:'linear',position:'right',beginAtZero:true,title:{display:true,text:'FRR i pct.'},ticks:{callback:v=>`${fmtOne.format(v)}%`},grid:{drawOnChartArea:false}};
+  options.scales.y1={type:'linear',position:'right',beginAtZero:true,title:{display:true,text:`${shareName} i pct.`},ticks:{callback:v=>`${fmtOne.format(v)}%`},grid:{drawOnChartArea:false}};
   options.plugins.tooltip.callbacks.label=item=>item.dataset.yAxisID==='y1'?`${item.dataset.label}: ${fmtOne.format(item.parsed.y)}%`:`${item.dataset.label}: ${fmtInt.format(item.parsed.y)}`;
-  charts[id]=new Chart(document.getElementById(id),{type:'bar',data:{labels:sliced.labels,datasets:[{label:'Ikke besatte rekrutteringer',data:sliced.arrays[0],backgroundColor:'rgba(154,91,52,.75)',borderColor:C.dark,borderWidth:1,yAxisID:'y'},{type:'line',label:'FRR, højre akse',data:sliced.arrays[1],borderColor:C.orange,backgroundColor:C.orange,borderWidth:2.5,pointRadius:0,pointHoverRadius:4,tension:.15,yAxisID:'y1'}]},options});
+  charts[id]=new Chart(document.getElementById(id),{type:'bar',data:{labels:sliced.labels,datasets:[{label:'Ubesatte rekrutteringsforsøg',data:sliced.arrays[0],backgroundColor:'rgba(154,91,52,.75)',borderColor:C.dark,borderWidth:1,yAxisID:'y'},{type:'line',label:`${shareName}, højre akse`,data:sliced.arrays[1],borderColor:C.orange,backgroundColor:C.orange,borderWidth:2.5,pointRadius:0,pointHoverRadius:4,tension:.15,yAxisID:'y1'}]},options});
 }
 function drawTopOccupations(){
   const id='topOccupationsChart',s=DATA.sections.failedRecruitment;

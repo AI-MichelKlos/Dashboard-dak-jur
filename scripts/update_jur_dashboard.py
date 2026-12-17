@@ -131,6 +131,94 @@ def refresh_sanctions(d):
    for x,c in cols.items(): target[x][p]=num(r.get(c))
  sec['labels']=labels; sec['series']={x:[v.get(p) for p in labels] for x,v in series.items()}; sec['byAkasse']={n:{x:[v[x].get(p) for p in labels] for x in cols} for n,v in by.items()}; kpi(sec,sec['series']['total'])
 
+# --- Forgæves rekrutteringer (Jobindsats y25i14) ---
+import time as _time, unicodedata as _ud
+RECRUITMENT_TABLE='y25i14'
+_direct_api_get=api_get  # uden periodekomprimering, så hele historikken kan hentes
+
+def _norm(v):
+ t=_ud.normalize('NFKD',str(v)); t=''.join(c for c in t if not _ud.combining(c)).lower()
+ return t.replace('æ','ae').replace('ø','oe').replace('å','aa')
+
+def _walk(v):
+ if isinstance(v,dict):
+  yield v
+  for c in v.values(): yield from _walk(c)
+ elif isinstance(v,list):
+  for c in v: yield from _walk(c)
+
+def _direct_records(path,attempts=3):
+ last=None
+ for i in range(attempts):
+  try:
+   r=_direct_api_get(path); cols=r.get('columns'); rows=r.get('rows')
+   if not isinstance(cols,list) or not isinstance(rows,list): raise RuntimeError('Jobindsats svarede ikke med columns og rows')
+   return [dict(zip(cols,row)) for row in rows]
+  except Exception as exc:
+   last=exc; m=re.search(r'only (\d+) periods are available',str(exc))
+   if m: path=re.sub(r'period\.M=latest:\d+',f'period.M=latest:{m.group(1)}',path,count=1); continue
+   if i<attempts-1: _time.sleep(15*(i+1))
+ raise RuntimeError(f'Jobindsats-kald fejlede: {path}: {last}')
+
+def _hierarchies(meta):
+ ids=set()
+ for item in _walk(meta):
+  for k,v in item.items():
+   for c in (k,v):
+    if isinstance(c,str) and re.fullmatch(r'_[A-Za-z0-9_]+',c): ids.add(c)
+ return ids
+
+def _occupation_hierarchy(meta,ids):
+ for item in _walk(meta):
+  if 'stillingsbetegn' not in _norm(json.dumps(item,ensure_ascii=False)): continue
+  local={c for k,v in item.items() for c in (k,v) if isinstance(c,str) and re.fullmatch(r'_[A-Za-z0-9_]+',c)}
+  pref=sorted(local,key=lambda x:('stilling' not in x.lower(),len(x)))
+  if pref: return pref[0]
+ pref=sorted((x for x in ids if 'stilling' in x.lower()),key=len)
+ if pref: return pref[0]
+ raise RuntimeError('Kunne ikke finde hierarkiet for stillingsbetegnelser')
+
+def _column(rows,alternatives,exclude=()):
+ cols=list(rows[0]) if rows else []
+ for inc in alternatives:
+  for c in cols:
+   n=_norm(c)
+   if all(t in n for t in inc) and not any(t in n for t in exclude): return c
+ raise RuntimeError(f'Kunne ikke finde kolonne {alternatives}. Kolonner: {cols}')
+
+def refresh_recruitment(d):
+ meta=_direct_api_get(f'table/{RECRUITMENT_TABLE}?format=json'); ids=_hierarchies(meta)
+ area=next((a for a in ('_nykom','_reko','_region') if a in ids),None)
+ if area is None: raise RuntimeError(f'Intet områdehierarki i {RECRUITMENT_TABLE}: {sorted(ids)}')
+ occ=_occupation_hierarchy(meta,ids)
+ base=f'data/{RECRUITMENT_TABLE}?mgroup.*=*&hierarchy.{area}=/'
+ nat=_direct_records(f'{base}&period.M=latest:120&format=json')
+ count_alts=(('ubesatte','rekrutteringsforsoeg'),('forgaeves','rekrutteringsforsoeg'))
+ cnt=_column(nat,count_alts,('andel','rate'))
+ share=_column(nat,(('andel','ubesatte','rekrutteringsforsoeg'),('forgaeves','rekrutteringsrate')))
+ series={}
+ for r in nat:
+  v=num(r.get(share))
+  if v is not None and abs(v)<=1: v=round(v*100,4)
+  series[str(r['Periode'])]=(num(r.get(cnt)),v)
+ labels=sorted(series)
+ if len(labels)<8: raise RuntimeError(f'Jobindsats returnerede kun {len(labels)} perioder for {RECRUITMENT_TABLE}')
+ occ_rows=_direct_records(f'{base}&hierarchy.{occ}=*&period.M=latest:3&format=json')
+ occ_col=_column(occ_rows,(('stillingsbetegn',),)); occ_cnt=_column(occ_rows,count_alts,('andel','rate'))
+ latest=max(str(r['Periode']) for r in occ_rows); tops=[]
+ for r in occ_rows:
+  if str(r['Periode'])!=latest: continue
+  m=re.fullmatch(r'\(\d{4}(?:\.\d+)?\)\s*(.+)',str(r.get(occ_col,'')).strip()); v=num(r.get(occ_cnt))
+  if m and v is not None: tops.append({'name':m.group(1).strip(),'value':v})
+ tops=sorted(tops,key=lambda x:x['value'],reverse=True)[:15]
+ if len(tops)<15: raise RuntimeError(f'Jobindsats returnerede kun {len(tops)} stillinger')
+ sec=d['sections']['failedRecruitment']
+ # Hele serien erstattes, så gammel FRR (Excel) ikke blandes med Jobindsats' andel ubesatte.
+ sec['labels']=labels; sec['notFilled']=[series[p][0] for p in labels]; sec['shareNotFilled']=[series[p][1] for p in labels]
+ sec.pop('frr',None); sec['topPeriod']=latest; sec['topOccupations']=tops
+ sec['source']=f'Jobindsats API v3 ({RECRUITMENT_TABLE})'
+ kpi(sec,sec['notFilled'])
+
 def load_data():
  if DATA_PATH.exists():return json.loads(DATA_PATH.read_text(encoding='utf-8')),True
  html=HTML_PATH.read_text(encoding='utf-8'); a=html.find(DATA_START); b=html.find(DATA_END,a)
@@ -144,7 +232,7 @@ def render(data):
 
 def main():
  data,had=load_data(); before=json.dumps(data,ensure_ascii=False,sort_keys=True)
- for fn in (refresh_unemployment,refresh_longterm,refresh_activation,refresh_notices,refresh_worksharing,refresh_graduates,refresh_expired,refresh_sanctions):fn(data)
+ for fn in (refresh_unemployment,refresh_longterm,refresh_activation,refresh_notices,refresh_worksharing,refresh_graduates,refresh_expired,refresh_sanctions,refresh_recruitment):fn(data)
  if before==json.dumps(data,ensure_ascii=False,sort_keys=True) and had: print('Ingen nye eller ændrede Jobindsats-tal.'); return
  now=datetime.now(ZoneInfo('Europe/Copenhagen')); months=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december']; data['meta']['versionDate']=f'{now.day}. {months[now.month-1]} {now.year}'; data['meta']['sourceFile']='Officielle API-kilder med tidligere Excel-data som fallback'
  DATA_PATH.parent.mkdir(parents=True,exist_ok=True); DATA_PATH.write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n',encoding='utf-8'); render(data); print(f"JUR-dashboardet er opdateret: {data['meta']['versionDate']}.")

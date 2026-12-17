@@ -183,6 +183,7 @@ def main():
         ("dimittendledighed", updater.refresh_graduates),
         ("opbrugt dagpengeret", updater.refresh_expired),
         ("sanktioner", updater.refresh_sanctions),
+        ("forgæves rekrutteringer", updater.refresh_recruitment),
     )
 
     successes = []
