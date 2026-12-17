@@ -18,20 +18,20 @@
         "konkurser (DST KONK3)"
       ],
       "failed": [],
-      "checkedAt": "2026-12-17T14:29:49+01:00",
+      "checkedAt": "2026-12-17T15:39:55+01:00",
       "numbersChanged": true,
       "periodsFetchedPerRun": {
         "months": 24,
         "quarters": 12
       }
     },
-    "lastRunAt": "2026-12-17T14:29:49+01:00",
+    "lastRunAt": "2026-12-17T15:39:55+01:00",
     "lastRunDate": "17. december 2026",
     "sourceStatus": {
       "AUP03": {
         "state": "ok",
         "latestPeriod": "2026M10",
-        "checkedAt": "2026-12-17T14:29:49+01:00",
+        "checkedAt": "2026-12-17T15:39:55+01:00",
         "source": "Danmarks Statistik",
         "dataset": "AUP03"
       },
@@ -39,7 +39,7 @@
         "state": "ok",
         "latestPeriod": "2026M11",
         "sourceUpdated": "2026-12-04T07:00:00Z",
-        "checkedAt": "2026-12-17T14:29:49+01:00",
+        "checkedAt": "2026-12-17T15:39:55+01:00",
         "source": "Danmarks Statistik",
         "dataset": "KONK3"
       }
@@ -6660,7 +6660,41 @@
         11.0,
         12.0
       ],
-      "source": "Jobindsats API v3 (y25i14)"
+      "source": "Jobindsats API v3 (y25i14)",
+      "frr": [
+        23.3,
+        20.8,
+        22.3,
+        22.9,
+        21.8,
+        19.8,
+        17.5,
+        21.6,
+        23.6,
+        24.1,
+        31.7,
+        33.9,
+        30.4,
+        31.0,
+        30.8,
+        28.0,
+        27.8,
+        23.7,
+        24.3,
+        25.2,
+        22.6,
+        21.6,
+        24.6,
+        25.6,
+        23.2,
+        22.1,
+        23.4,
+        24.6,
+        23.5,
+        22.1,
+        23.9,
+        25.5
+      ]
     },
     "graduateUnemployed": {
       "labels": [
