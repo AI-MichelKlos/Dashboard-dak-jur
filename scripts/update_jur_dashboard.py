@@ -195,12 +195,17 @@ def refresh_recruitment(d):
  nat=_direct_records(f'{base}&period.M=latest:120&format=json')
  count_alts=(('ubesatte','rekrutteringsforsoeg'),('forgaeves','rekrutteringsforsoeg'))
  cnt=_column(nat,count_alts,('andel','rate'))
- share=_column(nat,(('andel','ubesatte','rekrutteringsforsoeg'),('forgaeves','rekrutteringsrate')))
+ share=_column(nat,(('andel','ubesatte','rekrutteringsforsoeg'),))
+ lackq=_column(nat,(('antal','besat','manglende','kvalifikation'),),('andel',))
+ attempts=_column(nat,(('rekrutteringsforsoeg',),),('andel','antal','ubesatte','besat'))
  series={}
  for r in nat:
   v=num(r.get(share))
   if v is not None and abs(v)<=1: v=round(v*100,4)
-  series[str(r['Periode'])]=(num(r.get(cnt)),v)
+  a,b,t=num(r.get(cnt)),num(r.get(lackq)),num(r.get(attempts))
+  # FRR = (ubesatte + besat med manglende kvalifikationer) / rekrutteringsforsøg, som STAR's tidligere opgørelse
+  frr=round((a+b)/t*100,1) if None not in (a,b,t) and t else None
+  series[str(r['Periode'])]=(a,v,frr)
  labels=sorted(series)
  if len(labels)<8: raise RuntimeError(f'Jobindsats returnerede kun {len(labels)} perioder for {RECRUITMENT_TABLE}')
  occ_rows=_direct_records(f'{base}&hierarchy.{occ}=*&period.M=latest:3&format=json')
@@ -213,9 +218,11 @@ def refresh_recruitment(d):
  tops=sorted(tops,key=lambda x:x['value'],reverse=True)[:15]
  if len(tops)<15: raise RuntimeError(f'Jobindsats returnerede kun {len(tops)} stillinger')
  sec=d['sections']['failedRecruitment']
- # Hele serien erstattes, så gammel FRR (Excel) ikke blandes med Jobindsats' andel ubesatte.
+ # Hele serien erstattes med Jobindsats-tal, så gamle Excel-tal ikke blandes ind.
  sec['labels']=labels; sec['notFilled']=[series[p][0] for p in labels]; sec['shareNotFilled']=[series[p][1] for p in labels]
- sec.pop('frr',None); sec['topPeriod']=latest; sec['topOccupations']=tops
+ sec['frr']=[series[p][2] for p in labels]
+ if sum(x is not None for x in sec['frr'])<8: raise RuntimeError('Kunne ikke beregne FRR for nok perioder')
+ sec['topPeriod']=latest; sec['topOccupations']=tops
  sec['source']=f'Jobindsats API v3 ({RECRUITMENT_TABLE})'
  kpi(sec,sec['notFilled'])
 

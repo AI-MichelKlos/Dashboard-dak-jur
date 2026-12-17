@@ -148,10 +148,10 @@ body{margin:0;background:#f7f1ea;font-family:Arial,sans-serif;color:#2B211B}
         <h3>Forgæves rekrutteringsforsøg</h3>
         <article class="chart-card">
           <h4 class="chart-title">Forgæves rekrutteringsforsøg over tid</h4>
-          <p class="chart-desc">Ubesatte rekrutteringsforsøg og andel ubesatte.</p>
+          <p class="chart-desc">Ubesatte rekrutteringsforsøg og forgæves rekrutteringsrate.</p>
           <div class="chart-controls"><div class="range-controls" data-target="recruitmentChart"><button class="active" data-range="from2022">Fra 2022</button><button data-range="all">Hele perioden</button></div></div>
           <div class="chart-canvas-wrap"><canvas id="recruitmentChart" aria-label="Forgæves rekrutteringsforsøg" role="img"></canvas><div class="empty-state"></div></div>
-          <p class="chart-note">Højre akse viser andelen af rekrutteringsforsøg, der ikke blev besat, i pct.</p><p class="chart-source">Kilde: STAR, Jobindsats</p>
+          <p class="chart-note">Højre akse viser forgæves rekrutteringsrate (FRR) i pct.: ubesatte rekrutteringsforsøg plus forsøg besat med manglende kvalifikationer, som andel af alle rekrutteringsforsøg.</p><p class="chart-source">Kilde: STAR, Jobindsats</p>
         </article>
         <article class="chart-card">
           <h4 class="chart-title">15 stillinger med flest forgæves rekrutteringsforsøg</h4>
@@ -321,7 +321,7 @@ function drawWorkSharing(){
 }
 function drawRecruitment(){
   const id='recruitmentChart',s=DATA.sections.failedRecruitment;
-  const share=s.shareNotFilled||s.frr,shareName=s.shareNotFilled?'Andel ubesatte':'FRR';
+  const share=s.frr||s.shareNotFilled,shareName=s.frr?'FRR':'Andel ubesatte';
   const sliced=sliceData(s.labels,[s.notFilled,share],id);
   if(!validSeries(sliced.labels,sliced.arrays))return showEmpty(id);
   showCanvas(id);destroy(id);
